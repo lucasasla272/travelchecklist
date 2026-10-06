@@ -1,3 +1,4 @@
+# PROPIEDADES GENERALES DEL PROYECTO
 """
 Django settings for config project.
 
@@ -37,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'trips',  # Nuestra aplicación principal (1)
 ]
 
 MIDDLEWARE = [
