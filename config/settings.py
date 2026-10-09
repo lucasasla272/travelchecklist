@@ -127,3 +127,12 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+# REDIRECCIONES (6)
+# si un usuario intenta entrar en una vista protegida sin iniciar sesion,
+# Django lo enviara a esta URL
+LOGIN_URL = 'trips:login'
+# despues de iniciar sesion correctamente django lo redirigira aqui
+LOGIN_REDIRECT_URL = 'trips:home'
+# despues de cerrar sesion correctamente django lo redirigira aqui
+LOGOUT_REDIRECT_URL = 'trips:home'

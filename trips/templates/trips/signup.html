@@ -1,0 +1,16 @@
+{% extends "trips/base.html" %}
+{% block title%}Registro | TravelChecklist{% endblock %}
+
+{% block content %}
+ <section class="hero">
+  <div class="card">
+   <h1>Crear cuenta</h1>
+   <p class="muted">Django ya trae un formulario basico de registro</p>
+   <form method="post"> # (8) cuando el usuario envía el formulario de registro
+        {% csrf_token %} # token de seguridad para proteger contra ataques CSRF
+        {{ form.as_p }} # renderiza el formulario de registro como párrafos HTML
+        <button type="submit">Registrarse</button> # botón para enviar el formulario de registro
+   </form>
+  </div>
+ </section>
+{% endblock content %}

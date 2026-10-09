@@ -139,7 +139,6 @@
       padding-bottom: 32px;
     }
   </style>
-<base target="_blank">
 </head>
 <body>
   <header class="nav">
@@ -147,12 +146,22 @@
       <a class="brand" href="{% url 'trips:home' %}">TravelChecklist</a>
       <div class="nav-links">
         <a href="{% url 'trips:home' %}">Inicio</a>
+        {% if user.is_authenticated %}
+          <span>Hola, {{ user.username }}</span>
+          <form method="post" action="{% url 'trips:logout' %}" style="margin:0;">
+            {% csrf_token %}
+            <button type="submit">Cerrar sesión</button>
+          </form>
+        {% else %}
+          <a href="{% url 'trips:login' %}">Login</a>
+          <a href="{% url 'trips:signup' %}">Registro</a>
+        {% endif %}
       </div>
     </div>
   </header>
 
   <main class="container">
-    {% block content %}{% endblock %} # Aqui se insertará el contenido específico de cada página
+    {% block content %}{% endblock %}
   </main>
 
   <footer class="container footer">
