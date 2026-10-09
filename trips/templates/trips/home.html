@@ -1,11 +1,14 @@
-<!doctype html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <title>TravelChecklist</title>
-</head>
-<body>
-    <h1>TravelChecklist</h1>
-    <p>Tu gestor de viajes y tareas</p>
-</body>
-</html>
+{% extends "trips/base.html" %}
+{% block title%}Inicio | TravelChecklist{% endblock %}
+
+{% block content % }
+    <section class="hero">
+        <div class="card">
+            <h1>Organiza tus viajes sin perderte nada</h1>
+            <p>TravelChecklist es una web sencilla para guardar viajes y sus tareas.</p>
+            <p class="muted">En el siguiente bloque añadiremos registro, login y logout.</p>
+        </div>
+    </section>
+{% endblock %}
+
+# TODO ESTE BLOQUE HEREDA DE trips/base.html
