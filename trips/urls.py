@@ -13,4 +13,14 @@ urlpatterns = [
     path('login/', auth_views.LoginView.as_view(template_name='trips/login.html'), name='login'),  # Ruta para la página de inicio de sesión de usuarios
 # Logout usando la vista generica de Django y nuestro template personalizado
     path('logout/', auth_views.LogoutView.as_view(), name='logout'), # Ruta para cerrar sesión de usuarios
+# Rutas del CRUD de viajes
+    path('trips/', views.trip_list, name='trip_list'),
+    path('trips/new/', views.trip_create, name='trip_create'),
+    path('trips/<int:pk>/', views.trip_detail, name='trip_detail'),
+    path('trips/<int:pk>/edit/', views.trip_update, name='trip_update'),
+    path('trips/<int:pk>/delete/', views.trip_delete, name='trip_delete'),
+# Rutas del CRUD de tareas
+    path('trips/<int:trip_pk>/tasks/new/', views.task_create, name='task_create'),
+    path('tasks/<int:pk>/edit/', views.task_update, name='task_update'),
+    path('tasks/<int:pk>/delete/', views.task_delete, name='task_delete'),
 ] 
