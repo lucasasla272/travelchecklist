@@ -1,0 +1,4 @@
+{% comment %}Todos los campos de un formulario Django. Parámetro: form{% endcomment %}
+{% include 'trips/components/_form_errors.html' %}
+{% for hidden in form.hidden_fields %}{{ hidden }}{% endfor %}
+{% for field in form.visible_fields %}{% include 'trips/components/_field.html' %}{% endfor %}

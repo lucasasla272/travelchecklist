@@ -1,0 +1,146 @@
+{% extends 'trips/base.html' %}
+
+{% block title %}Panel | TravelChecklist{% endblock %}
+
+{% block content %}
+  <section class="dash-hero">
+    <div>
+      <h1>Hola, {{ user.username }} 👋</h1>
+      {% if trip_stats.total %}
+        <p>
+          {% if trip_stats.ongoing %}Tienes {{ trip_stats.ongoing }} viaje{{ trip_stats.ongoing|pluralize }} en curso.
+          {% elif active_count %}Tienes {{ active_count }} viaje{{ active_count|pluralize }} por delante.
+          {% else %}No tienes viajes activos ahora mismo.{% endif %}
+          {% if task_stats.pending %}Te quedan {{ task_stats.pending }} tarea{{ task_stats.pending|pluralize }} pendiente{{ task_stats.pending|pluralize }}.{% endif %}
+        </p>
+      {% else %}
+        <p>Te damos la bienvenida a TravelChecklist. Crea tu primer viaje para empezar.</p>
+      {% endif %}
+    </div>
+    <a class="btn btn-light btn-lg" href="{% url 'trips:trip_create' %}">{% include 'trips/components/_icon.html' with name='plus' %} Nuevo viaje</a>
+  </section>
+
+  {% if not trip_stats.total %}
+    <div class="empty">
+      <div class="empty-icon">{% include 'trips/components/_icon.html' with name='plane' %}</div>
+      <h3>Aún no tienes ningún viaje</h3>
+      <p>Crea tu primer viaje, añade las tareas que no quieres olvidar y sigue tu progreso desde aquí.</p>
+      <a class="btn btn-accent btn-lg" href="{% url 'trips:trip_create' %}">{% include 'trips/components/_icon.html' with name='plus' %} Crear mi primer viaje</a>
+    </div>
+  {% else %}
+    <section class="stat-grid" aria-label="Resumen">
+      <div class="stat">
+        <span class="stat-icon tone-primary">{% include 'trips/components/_icon.html' with name='compass' %}</span>
+        <div>
+          <div class="stat-value">{{ active_count }}</div>
+          <div class="stat-label">Viajes activos</div>
+          <div class="stat-sub">{{ trip_stats.ongoing }} en curso · {{ trip_stats.upcoming }} próximo{{ trip_stats.upcoming|pluralize }}</div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-neutral">{% include 'trips/components/_icon.html' with name='flag' %}</span>
+        <div>
+          <div class="stat-value">{{ trip_stats.finished }}</div>
+          <div class="stat-label">Finalizados</div>
+          <div class="stat-sub">de {{ trip_stats.total }} en total</div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-accent">{% include 'trips/components/_icon.html' with name='clock' %}</span>
+        <div>
+          <div class="stat-value">{{ task_stats.pending }}</div>
+          <div class="stat-label">Tareas pendientes</div>
+          <div class="stat-sub">{{ task_stats.done }} completada{{ task_stats.done|pluralize }}</div>
+        </div>
+      </div>
+      <div class="stat">
+        <span class="stat-icon tone-success">{% include 'trips/components/_icon.html' with name='check-circle' %}</span>
+        <div>
+          <div class="stat-value">{{ task_stats.progress }}%</div>
+          <div class="stat-label">Progreso global</div>
+          <div class="stat-sub">{{ task_stats.done }} de {{ task_stats.total }} tareas</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dash-layout">
+      <div class="stack-lg">
+        <section aria-labelledby="proximos">
+          <div class="section-title">
+            <h2 id="proximos">Próximos viajes</h2>
+            <a class="btn btn-ghost btn-sm" href="{% url 'trips:trip_list' %}">Ver todos {% include 'trips/components/_icon.html' with name='chevron-right' %}</a>
+          </div>
+
+          {% if featured_trip %}
+            <div class="featured">
+              <div>
+                <span class="eyebrow">{% if featured_trip.status == 'ongoing' %}Viaje en curso{% else %}Tu próximo viaje{% endif %}</span>
+                <h2><a href="{% url 'trips:trip_detail' featured_trip.pk %}">{{ featured_trip.title }}</a></h2>
+                <div class="trip-meta">
+                  <div>{% include 'trips/components/_icon.html' with name='map-pin' %}<span>{{ featured_trip.destination }}</span></div>
+                  <div>{% include 'trips/components/_icon.html' with name='calendar' %}<span>{{ featured_trip.start_date|date:"j M Y" }} → {{ featured_trip.end_date|date:"j M Y" }}</span></div>
+                  {% if featured_trip.status == 'upcoming' %}
+                    <div>{% include 'trips/components/_icon.html' with name='clock' %}<span>
+                      {% if featured_trip.days_to_start == 1 %}Empieza mañana{% else %}Empieza en {{ featured_trip.days_to_start }} días{% endif %}
+                    </span></div>
+                  {% endif %}
+                </div>
+              </div>
+              <div class="ring{% if featured_trip.progress == 100 %} is-complete{% endif %}" style="--p: {{ featured_trip.progress }}" role="img" aria-label="{{ featured_trip.progress }}% de tareas completadas">
+                <div class="ring-value">{{ featured_trip.progress }}%<small>{{ featured_trip.pending_tasks }} pend.</small></div>
+              </div>
+            </div>
+            {% if active_trips %}
+              <div class="trip-grid">
+                {% for trip in active_trips %}
+                  {% include 'trips/components/_trip_card.html' %}
+                {% endfor %}
+              </div>
+            {% endif %}
+          {% else %}
+            <div class="empty is-compact">
+              <div class="empty-icon">{% include 'trips/components/_icon.html' with name='sun' %}</div>
+              <h3>No tienes viajes próximos</h3>
+              <p>¿Hacia dónde viajas la próxima vez?</p>
+              <a class="btn btn-primary" href="{% url 'trips:trip_create' %}">{% include 'trips/components/_icon.html' with name='plus' %} Planificar un viaje</a>
+            </div>
+          {% endif %}
+        </section>
+
+        {% if finished_trips %}
+          <section aria-labelledby="finalizados">
+            <div class="section-title"><h2 id="finalizados">Viajes finalizados</h2></div>
+            <div class="trip-grid">
+              {% for trip in finished_trips %}
+                {% include 'trips/components/_trip_card.html' %}
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+      </div>
+
+      <aside>
+        <section class="card" aria-labelledby="tareas-pendientes">
+          <div class="card-header"><h2 id="tareas-pendientes">Tareas con fecha límite</h2></div>
+          {% if pending_tasks %}
+            <ul class="mini-list">
+              {% for task in pending_tasks %}
+                <li>
+                  <div>
+                    <a href="{% url 'trips:trip_detail' task.trip_id %}">{{ task.title }}</a>
+                    <small>{{ task.trip.title }}</small>
+                  </div>
+                  <span class="badge {% if task.is_overdue %}badge-overdue{% endif %}">
+                    {% if task.is_overdue %}Vencida · {% endif %}{{ task.due_date|date:"j M" }}
+                  </span>
+                </li>
+              {% endfor %}
+            </ul>
+          {% else %}
+            <p class="muted">No tienes tareas pendientes con fecha límite. 🎉</p>
+          {% endif %}
+        </section>
+      </aside>
+    </div>
+  {% endif %}
+{% endblock %}

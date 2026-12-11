@@ -3,17 +3,20 @@
 {% block title %}Eliminar tarea | TravelChecklist{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <h1>Eliminar tarea</h1>
-    <p>Vas a eliminar <strong>{{ task.title }}</strong>.</p>
-    <p>Esta acción no se puede deshacer.</p>
+  <div class="form-card-narrow">
+    <div class="card confirm">
+      <div class="confirm-icon">{% include 'trips/components/_icon.html' with name='trash' %}</div>
+      <h1>¿Eliminar esta tarea?</h1>
+      <p>Vas a eliminar <strong>{{ task.title }}</strong> del viaje «{{ trip.title }}».</p>
+      <p class="muted">Esta acción no se puede deshacer.</p>
 
-    <form method="post">
-      {% csrf_token %}
-      <div class="actions">
-        <button class="danger" type="submit">Sí, eliminar</button>
-        <a class="button secondary" href="{% url 'trips:trip_detail' trip.pk %}">Cancelar</a>
-      </div>
-    </form>
+      <form method="post">
+        {% csrf_token %}
+        <div class="actions">
+          <button class="btn btn-danger" type="submit">{% include 'trips/components/_icon.html' with name='trash' %} Sí, eliminar</button>
+          <a class="btn btn-secondary" href="{% url 'trips:trip_detail' trip.pk %}">Cancelar</a>
+        </div>
+      </form>
+    </div>
   </div>
 {% endblock %}

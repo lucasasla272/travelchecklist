@@ -1,0 +1,9 @@
+{% comment %}Errores generales del formulario (no asociados a un campo). Parámetro: form{% endcomment %}
+{% if form.non_field_errors %}
+  <div class="alert alert-error" role="alert">
+    {% include 'trips/components/_icon.html' with name='alert' %}
+    <div class="alert-body">
+      {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+    </div>
+  </div>
+{% endif %}

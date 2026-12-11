@@ -1,29 +1,47 @@
 {% extends 'trips/base.html' %}
 
-{% block title %}Inicio | TravelChecklist{% endblock %}
+{% block title %}TravelChecklist | Organiza tus viajes sin perderte nada{% endblock %}
 
 {% block content %}
-  <section class="hero">
-    <div class="card">
+  <section class="landing-hero">
+    <div>
+      <span class="hero-kicker">{% include 'trips/components/_icon.html' with name='compass' %} Tu planificador de viajes</span>
       <h1>Organiza tus viajes sin perderte nada</h1>
-      <p>
-        Guarda destinos, fechas y tareas importantes en una sola aplicación.
-      </p>
+      <p>Guarda destinos y fechas, crea tu lista de tareas con prioridades y fechas límite, y sigue tu progreso hasta el día de la salida.</p>
+      <div class="actions">
+        <a class="btn btn-accent btn-lg" href="{% url 'trips:signup' %}">Crear cuenta gratis</a>
+        <a class="btn btn-outline-light btn-lg" href="{% url 'trips:login' %}">Iniciar sesión</a>
+      </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+      <div class="ticket">
+        <h3>{% include 'trips/components/_icon.html' with name='plane' %} Mi viaje</h3>
+        <ul>
+          <li class="is-done"><span class="tick">{% include 'trips/components/_icon.html' with name='check' %}</span> Reservar vuelos</li>
+          <li class="is-done"><span class="tick">{% include 'trips/components/_icon.html' with name='check' %}</span> Renovar pasaporte</li>
+          <li><span class="tick"></span> Reservar alojamiento</li>
+          <li><span class="tick"></span> Preparar la maleta</li>
+        </ul>
+        <div class="progress is-complete"><span style="width: 50%"></span></div>
+      </div>
+    </div>
+  </section>
 
-      {% if user.is_authenticated %}
-        <p>Has iniciado sesión como <strong>{{ user.username }}</strong>.</p>
-        <div class="actions">
-          <a class="button" href="{% url 'trips:trip_list' %}">Ver mis viajes</a>
-          <a class="button secondary" href="/admin/">Ir al admin</a>
-        </div>
-      {% else %}
-        <div class="actions">
-          <a class="button" href="{% url 'trips:login' %}">Iniciar sesión</a>
-          <a class="button secondary" href="{% url 'trips:signup' %}">Crear cuenta</a>
-        </div>
-      {% endif %}
+  <section class="feature-grid" aria-label="Qué puedes hacer">
+    <div class="feature">
+      <div class="feature-icon">{% include 'trips/components/_icon.html' with name='map-pin' %}</div>
+      <h3>Todos tus viajes en un sitio</h3>
+      <p>Destino, fechas y notas de cada viaje, con su estado: próximo, en curso o finalizado.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">{% include 'trips/components/_icon.html' with name='list' %}</div>
+      <h3>Checklists con prioridades</h3>
+      <p>Añade tareas con prioridad y fecha límite y márcalas como hechas con un solo clic.</p>
+    </div>
+    <div class="feature">
+      <div class="feature-icon">{% include 'trips/components/_icon.html' with name='check-circle' %}</div>
+      <h3>Progreso a la vista</h3>
+      <p>Sabe de un vistazo cuántas tareas te quedan antes de cada viaje.</p>
     </div>
   </section>
 {% endblock %}
-
-# TODO ESTE BLOQUE HEREDA DE trips/base.html

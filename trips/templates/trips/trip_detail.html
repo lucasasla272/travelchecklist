@@ -3,60 +3,145 @@
 {% block title %}{{ trip.title }} | TravelChecklist{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <span class="badge">{{ trip.destination }}</span>
-    <h1>{{ trip.title }}</h1>
-    <p><strong>Fechas:</strong> {{ trip.start_date }} → {{ trip.end_date }}</p>
+  <a class="breadcrumb" href="{% url 'trips:trip_list' %}">{% include 'trips/components/_icon.html' with name='arrow-left' %} Mis viajes</a>
 
-    {% if trip.notes %}
-      <p><strong>Notas:</strong> {{ trip.notes }}</p>
-    {% else %}
-      <p class="muted">Este viaje no tiene notas.</p>
-    {% endif %}
-
-    <div class="actions">
-      <a class="button" href="{% url 'trips:task_create' trip.pk %}">Nueva tarea</a>
-      <a class="button secondary" href="{% url 'trips:trip_update' trip.pk %}">Editar viaje</a>
-      <a class="button danger" href="{% url 'trips:trip_delete' trip.pk %}">Eliminar viaje</a>
-      <a class="button secondary" href="{% url 'trips:trip_list' %}">Volver</a>
+  <section class="trip-hero{% if trip.status == 'finished' %} is-finished{% endif %}">
+    <div>
+      <span class="badge">{{ trip.status_label }}</span>
+      <h1>{{ trip.title }}</h1>
+      <div class="trip-hero-meta">
+        <span>{% include 'trips/components/_icon.html' with name='map-pin' %} {{ trip.destination }}</span>
+        <span>{% include 'trips/components/_icon.html' with name='calendar' %} {{ trip.start_date|date:"j M Y" }} → {{ trip.end_date|date:"j M Y" }}</span>
+        <span>{% include 'trips/components/_icon.html' with name='clock' %} {{ trip.duration_days }} día{{ trip.duration_days|pluralize }}</span>
+      </div>
     </div>
+    <div class="ring" style="--p: {{ trip.progress }}" role="img" aria-label="{{ trip.progress }}% de tareas completadas">
+      <div class="ring-value">{{ trip.progress }}%<small>completado</small></div>
+    </div>
+  </section>
+
+  <div class="trip-actions">
+    <a class="btn btn-accent" href="{% url 'trips:task_create' trip.pk %}">{% include 'trips/components/_icon.html' with name='plus' %} Nueva tarea</a>
+    <a class="btn btn-secondary" href="{% url 'trips:trip_update' trip.pk %}">{% include 'trips/components/_icon.html' with name='edit' %} Editar viaje</a>
+    <a class="btn btn-danger-soft" href="{% url 'trips:trip_delete' trip.pk %}">{% include 'trips/components/_icon.html' with name='trash' %} Eliminar viaje</a>
   </div>
 
-  <div class="card">
-    <h2>Tareas</h2>
+  <div class="detail-layout">
+    <section class="card" aria-labelledby="tareas">
+      <div class="card-header">
+        <h2 id="tareas">Checklist</h2>
+        <span class="muted">{{ trip.tasks_done }} de {{ trip.tasks_total }} completada{{ trip.tasks_done|pluralize }}</span>
+      </div>
 
-    {% if tasks %}
-      <ul class="clean">
-        {% for task in tasks %}
-          <li>
-            <h3>{{ task.title }}</h3>
-            <p>
-              Prioridad:
-              {% if task.priority == 3 %}
-                Alta
-              {% elif task.priority == 2 %}
-                Media
-              {% else %}
-                Baja
-              {% endif %}
-              {% if task.due_date %} · Fecha límite: {{ task.due_date }}{% endif %}
-            </p>
+      <form method="get" class="filters task-filters" role="search">
+        <div class="filter-field">
+          <label for="task_state">Estado</label>
+          <select id="task_state" name="state">
+            <option value="">Todas</option>
+            <option value="pending" {% if state == 'pending' %}selected{% endif %}>Pendientes</option>
+            <option value="done" {% if state == 'done' %}selected{% endif %}>Completadas</option>
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="task_category">Categoría</label>
+          <select id="task_category" name="category">
+            <option value="">Todas</option>
+            {% for value, label in category_choices %}
+              <option value="{{ value }}" {% if category == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="task_priority">Prioridad</label>
+          <select id="task_priority" name="priority">
+            <option value="">Todas</option>
+            {% for value, label in priority_choices %}
+              <option value="{{ value }}" {% if priority == value|stringformat:"s" %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="filter-field">
+          <label for="task_order">Orden</label>
+          <select id="task_order" name="order">
+            <option value="model" {% if order == 'model' %}selected{% endif %}>Predeterminado</option>
+            <option value="priority_desc" {% if order == 'priority_desc' %}selected{% endif %}>Prioridad (alta primero)</option>
+            <option value="priority_asc" {% if order == 'priority_asc' %}selected{% endif %}>Prioridad (baja primero)</option>
+            <option value="due_asc" {% if order == 'due_asc' %}selected{% endif %}>Fecha límite (próxima)</option>
+            <option value="due_desc" {% if order == 'due_desc' %}selected{% endif %}>Fecha límite (lejana)</option>
+            <option value="title_asc" {% if order == 'title_asc' %}selected{% endif %}>Título (A-Z)</option>
+          </select>
+        </div>
+        <div class="filters-actions">
+          <button class="btn btn-primary" type="submit">Aplicar</button>
+          {% if has_task_filters %}<a class="btn btn-secondary" href="{% url 'trips:trip_detail' trip.pk %}">Limpiar</a>{% endif %}
+        </div>
+      </form>
+      {% if has_task_filters %}
+        <p class="result-info">{{ task_result_count }} tarea{{ task_result_count|pluralize }} con los filtros actuales</p>
+      {% endif %}
 
-            {% if task.done %}
-              <p class="done">Completada</p>
-            {% else %}
-              <p class="muted">Pendiente</p>
-            {% endif %}
+      {% if task_result_count %}
+        {% if pending_tasks %}
+          <div class="task-group">
+            <h3 class="task-group-title">Pendientes <span class="count">{{ pending_tasks|length }}</span></h3>
+            <ul class="task-list">
+              {% for task in pending_tasks %}{% include 'trips/components/_task_item.html' %}{% endfor %}
+            </ul>
+          </div>
+        {% else %}
+          <div class="empty is-compact">
+            <div class="empty-icon">{% include 'trips/components/_icon.html' with name='check-circle' %}</div>
+            <h3>¡Todo listo para el viaje!</h3>
+            <p>Has completado todas las tareas de este viaje.</p>
+          </div>
+        {% endif %}
 
-            <div class="actions">
-              <a class="button secondary" href="{% url 'trips:task_update' task.pk %}">Editar tarea</a>
-              <a class="button danger" href="{% url 'trips:task_delete' task.pk %}">Eliminar tarea</a>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-    {% else %}
-      <p>Todavía no hay tareas para este viaje.</p>
-    {% endif %}
+        {% if done_tasks %}
+          <div class="task-group">
+            <h3 class="task-group-title">Completadas <span class="count">{{ done_tasks|length }}</span></h3>
+            <ul class="task-list">
+              {% for task in done_tasks %}{% include 'trips/components/_task_item.html' %}{% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      {% else %}
+        <div class="empty is-compact">
+          {% if trip.tasks_total %}
+            <div class="empty-icon">{% include 'trips/components/_icon.html' with name='search' %}</div>
+            <h3>Ninguna tarea coincide con los filtros</h3>
+            <p>Prueba con otra categoría, estado o prioridad.</p>
+            <a class="btn btn-secondary" href="{% url 'trips:trip_detail' trip.pk %}">Limpiar filtros</a>
+          {% else %}
+            <div class="empty-icon">{% include 'trips/components/_icon.html' with name='list' %}</div>
+            <h3>Todavía no hay tareas</h3>
+            <p>Añade lo que necesitas hacer antes de salir: reservas, documentos, maleta…</p>
+            <a class="btn btn-primary" href="{% url 'trips:task_create' trip.pk %}">{% include 'trips/components/_icon.html' with name='plus' %} Añadir la primera tarea</a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+
+    <div class="side-stack">
+      <section class="card" aria-labelledby="resumen">
+        <div class="card-header"><h2 id="resumen">Resumen</h2></div>
+        <ul class="info-list">
+          <li>{% include 'trips/components/_icon.html' with name='map-pin' %}<div><small>Destino</small>{{ trip.destination }}</div></li>
+          <li>{% include 'trips/components/_icon.html' with name='calendar' %}<div><small>Fechas</small>{{ trip.start_date|date:"j F Y" }} → {{ trip.end_date|date:"j F Y" }}</div></li>
+          <li>{% include 'trips/components/_icon.html' with name='clock' %}<div><small>Duración</small>{{ trip.duration_days }} día{{ trip.duration_days|pluralize }}</div></li>
+        </ul>
+        <div style="margin-top: 1rem">
+          {% include 'trips/components/_progress.html' with percent=trip.progress done=trip.tasks_done total=trip.tasks_total %}
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="notas">
+        <div class="card-header"><h2 id="notas">Notas</h2></div>
+        {% if trip.notes %}
+          <p class="notes">{{ trip.notes }}</p>
+        {% else %}
+          <p class="muted">Este viaje no tiene notas. <a href="{% url 'trips:trip_update' trip.pk %}">Añadir notas</a></p>
+        {% endif %}
+      </section>
+    </div>
   </div>
 {% endblock %}

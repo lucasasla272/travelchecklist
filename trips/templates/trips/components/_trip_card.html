@@ -1,0 +1,28 @@
+{% comment %}Tarjeta de viaje. Parámetro: trip (anotado con with_progress){% endcomment %}
+<article class="trip-card is-{{ trip.status }}">
+  <div class="trip-card-top"></div>
+  <div class="trip-card-body">
+    <div class="trip-card-head">
+      <h3><a href="{% url 'trips:trip_detail' trip.pk %}">{{ trip.title }}</a></h3>
+      <span class="badge badge-{{ trip.status }}">{{ trip.status_label }}</span>
+    </div>
+    <div class="trip-meta">
+      <div>{% include 'trips/components/_icon.html' with name='map-pin' %}<span>{{ trip.destination }}</span></div>
+      <div>{% include 'trips/components/_icon.html' with name='calendar' %}<span>{{ trip.start_date|date:"j M Y" }} → {{ trip.end_date|date:"j M Y" }}</span></div>
+    </div>
+    <div>
+      {% include 'trips/components/_progress.html' with percent=trip.progress done=trip.tasks_done total=trip.tasks_total %}
+    </div>
+  </div>
+  <div class="trip-card-foot">
+    <span>
+      {% if trip.tasks_total == 0 %}Sin tareas todavía
+      {% elif trip.pending_tasks == 0 %}¡Todo listo!
+      {% else %}{{ trip.pending_tasks }} pendiente{{ trip.pending_tasks|pluralize }}{% endif %}
+    </span>
+    <span>
+      <a class="btn-icon" href="{% url 'trips:trip_update' trip.pk %}" title="Editar viaje" aria-label="Editar viaje {{ trip.title }}">{% include 'trips/components/_icon.html' with name='edit' %}</a>
+      <a class="btn-icon is-danger" href="{% url 'trips:trip_delete' trip.pk %}" title="Eliminar viaje" aria-label="Eliminar viaje {{ trip.title }}">{% include 'trips/components/_icon.html' with name='trash' %}</a>
+    </span>
+  </div>
+</article>

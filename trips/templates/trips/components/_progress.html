@@ -1,0 +1,8 @@
+{% comment %}Barra de progreso. Parámetros: percent, done, total{% endcomment %}
+<div class="progress{% if percent == 100 %} is-complete{% endif %}" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="Progreso de tareas">
+  <span style="width: {{ percent }}%"></span>
+</div>
+<div class="progress-meta">
+  <span>{{ done }} de {{ total }} tarea{{ total|pluralize }}</span>
+  <strong>{{ percent }}%</strong>
+</div>

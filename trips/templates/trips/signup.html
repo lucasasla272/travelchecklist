@@ -1,16 +1,28 @@
-{% extends "trips/base.html" %}
-{% block title%}Registro | TravelChecklist{% endblock %}
+{% extends 'trips/base.html' %}
+
+{% block title %}Crear cuenta | TravelChecklist{% endblock %}
 
 {% block content %}
- <section class="hero">
-  <div class="card">
-   <h1>Crear cuenta</h1>
-   <p class="muted">Django ya trae un formulario basico de registro</p>
-   <form method="post"> # (8) cuando el usuario envía el formulario de registro
-        {% csrf_token %} # token de seguridad para proteger contra ataques CSRF
-        {{ form.as_p }} # renderiza el formulario de registro como párrafos HTML
-        <button type="submit">Registrarse</button> # botón para enviar el formulario de registro
-   </form>
-  </div>
- </section>
-{% endblock content %}
+  <section class="auth">
+    <aside class="auth-aside">
+      <h2>Empieza a preparar tu próximo viaje</h2>
+      <p>Crea tu cuenta y organiza todo desde un único lugar.</p>
+      <ul>
+        <li>{% include 'trips/components/_icon.html' with name='map-pin' %} Guarda destinos y fechas</li>
+        <li>{% include 'trips/components/_icon.html' with name='list' %} Crea tu checklist de tareas</li>
+        <li>{% include 'trips/components/_icon.html' with name='check-circle' %} Marca lo que ya tienes listo</li>
+      </ul>
+    </aside>
+
+    <div class="auth-main">
+      <h1>Crear cuenta</h1>
+      <p class="soft">Solo necesitas un usuario y una contraseña.</p>
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        {% include 'trips/components/_form_fields.html' %}
+        <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
+      </form>
+      <p class="auth-switch">¿Ya tienes cuenta? <a href="{% url 'trips:login' %}">Inicia sesión</a></p>
+    </div>
+  </section>
+{% endblock %}

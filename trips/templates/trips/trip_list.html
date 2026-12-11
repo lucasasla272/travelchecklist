@@ -1,96 +1,90 @@
-
 {% extends 'trips/base.html' %}
 
 {% block title %}Mis viajes | TravelChecklist{% endblock %}
 
 {% block content %}
-  <div class="card">
-    <h1>Mis viajes</h1>
-    <p class="muted">Ahora el listado permite buscar, filtrar, ordenar y paginar.</p>
+  <div class="page-header">
+    <div>
+      <h1>Mis viajes</h1>
+      <p>Busca, filtra y ordena todos tus viajes.</p>
+    </div>
+    <a class="btn btn-accent" href="{% url 'trips:trip_create' %}">{% include 'trips/components/_icon.html' with name='plus' %} Nuevo viaje</a>
+  </div>
 
-    <form method="get" class="stack">
-      <label for="id_q"><strong>Búsqueda</strong></label>
-      <input
-        id="id_q"
-        type="text"
-        name="q"
-        value="{{ q }}"
-        placeholder="Busca por título, destino o notas"
-      >
+  {% if page_obj.paginator.count or has_filters or destinations %}
+    <form method="get" class="filters" role="search">
+      <div class="filter-field">
+        <label for="id_q">Búsqueda</label>
+        <div class="search-box">
+          {% include 'trips/components/_icon.html' with name='search' %}
+          <input id="id_q" type="search" name="q" value="{{ q }}" placeholder="Título, destino o notas">
+        </div>
+      </div>
 
-      <label for="id_destination"><strong>Destino</strong></label>
-      <select id="id_destination" name="destination">
-        <option value="">Todos los destinos</option>
-        {% for item in destinations %}
-          <option value="{{ item }}" {% if destination == item %}selected{% endif %}>
-            {{ item }}
-          </option>
-        {% endfor %}
-      </select>
+      <div class="filter-field">
+        <label for="id_status">Estado</label>
+        <select id="id_status" name="status">
+          <option value="">Todos</option>
+          {% for value, label in status_choices %}
+            <option value="{{ value }}" {% if status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
 
-      <label for="id_order"><strong>Orden</strong></label>
-      <select id="id_order" name="order">
-        <option value="start_desc" {% if order == 'start_desc' %}selected{% endif %}>Fecha de inicio (más reciente primero)</option>
-        <option value="start_asc" {% if order == 'start_asc' %}selected{% endif %}>Fecha de inicio (más antigua primero)</option>
-        <option value="destination_asc" {% if order == 'destination_asc' %}selected{% endif %}>Destino (A-Z)</option>
-        <option value="created_desc" {% if order == 'created_desc' %}selected{% endif %}>Creación (más reciente primero)</option>
-        <option value="created_asc" {% if order == 'created_asc' %}selected{% endif %}>Creación (más antigua primero)</option>
-      </select>
+      <div class="filter-field">
+        <label for="id_destination">Destino</label>
+        <select id="id_destination" name="destination">
+          <option value="">Todos los destinos</option>
+          {% for item in destinations %}
+            <option value="{{ item }}" {% if destination == item %}selected{% endif %}>{{ item }}</option>
+          {% endfor %}
+        </select>
+      </div>
 
-      <div class="actions">
-        <button class="button" type="submit">Aplicar</button>
-        <a class="button secondary" href="{% url 'trips:trip_list' %}">Limpiar filtros</a>
-        <a class="button" href="{% url 'trips:trip_create' %}">Nuevo viaje</a>
+      <div class="filter-field">
+        <label for="id_order">Orden</label>
+        <select id="id_order" name="order">
+          <option value="start_desc" {% if order == 'start_desc' %}selected{% endif %}>Inicio: más reciente</option>
+          <option value="start_asc" {% if order == 'start_asc' %}selected{% endif %}>Inicio: más antiguo</option>
+          <option value="destination_asc" {% if order == 'destination_asc' %}selected{% endif %}>Destino (A-Z)</option>
+          <option value="created_desc" {% if order == 'created_desc' %}selected{% endif %}>Creación: más reciente</option>
+          <option value="created_asc" {% if order == 'created_asc' %}selected{% endif %}>Creación: más antigua</option>
+        </select>
+      </div>
+
+      <div class="filters-actions">
+        <button class="btn btn-primary" type="submit">Aplicar</button>
+        {% if has_filters or order != 'start_desc' %}
+          <a class="btn btn-secondary" href="{% url 'trips:trip_list' %}">Limpiar</a>
+        {% endif %}
       </div>
     </form>
-  </div>
+  {% endif %}
 
-  <div class="card">
-    <p class="muted">
-      Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}.
-      Total de viajes en este resultado: {{ page_obj.paginator.count }}.
+  {% if trips %}
+    <p class="result-info">
+      {{ page_obj.paginator.count }} viaje{{ page_obj.paginator.count|pluralize }}
+      {% if has_filters %}con los filtros actuales{% endif %}
     </p>
-
-    {% if trips %}
-      <ul class="clean">
-        {% for trip in trips %}
-          <li>
-            <h3>{{ trip.title }}</h3>
-            <p>{{ trip.destination }} · {{ trip.start_date }} → {{ trip.end_date }}</p>
-            <div class="actions">
-              <a class="button secondary" href="{% url 'trips:trip_detail' trip.pk %}">Ver detalle</a>
-              <a class="button secondary" href="{% url 'trips:trip_update' trip.pk %}">Editar</a>
-              <a class="button danger" href="{% url 'trips:trip_delete' trip.pk %}">Eliminar</a>
-            </div>
-          </li>
-        {% endfor %}
-      </ul>
-
-      {% if page_obj.has_other_pages %}
-        <div class="actions">
-          {% if page_obj.has_previous %}
-            <a
-              class="button secondary"
-              href="?page={{ page_obj.previous_page_number }}&q={{ q|urlencode }}&destination={{ destination|urlencode }}&order={{ order|urlencode }}"
-            >
-              Anterior
-            </a>
-          {% endif %}
-
-          <span class="muted">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
-
-          {% if page_obj.has_next %}
-            <a
-              class="button secondary"
-              href="?page={{ page_obj.next_page_number }}&q={{ q|urlencode }}&destination={{ destination|urlencode }}&order={{ order|urlencode }}"
-            >
-              Siguiente
-            </a>
-          {% endif %}
-        </div>
-      {% endif %}
-    {% else %}
-      <p>No hay viajes que cumplan el filtro actual.</p>
-    {% endif %}
-  </div>
+    <div class="trip-grid">
+      {% for trip in trips %}
+        {% include 'trips/components/_trip_card.html' %}
+      {% endfor %}
+    </div>
+    {% include 'trips/components/_pagination.html' %}
+  {% elif has_filters %}
+    <div class="empty">
+      <div class="empty-icon">{% include 'trips/components/_icon.html' with name='search' %}</div>
+      <h3>Ningún viaje coincide con tu búsqueda</h3>
+      <p>Prueba con otros términos o elimina algún filtro.</p>
+      <a class="btn btn-secondary" href="{% url 'trips:trip_list' %}">Limpiar filtros</a>
+    </div>
+  {% else %}
+    <div class="empty">
+      <div class="empty-icon">{% include 'trips/components/_icon.html' with name='plane' %}</div>
+      <h3>Aún no tienes ningún viaje</h3>
+      <p>Crea tu primer viaje y empieza a preparar tu checklist.</p>
+      <a class="btn btn-accent btn-lg" href="{% url 'trips:trip_create' %}">{% include 'trips/components/_icon.html' with name='plus' %} Crear mi primer viaje</a>
+    </div>
+  {% endif %}
 {% endblock %}

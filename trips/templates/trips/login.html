@@ -1,16 +1,29 @@
-{% extends "trips/base.html" %}
-{% block title%}Login | TravelChecklist{% endblock %}
+{% extends 'trips/base.html' %}
+
+{% block title %}Iniciar sesión | TravelChecklist{% endblock %}
 
 {% block content %}
- <section class="hero">
-  <div class="card">
-   <h1>Iniciar sesión</h1>
-   <p class="muted">Usa tu usuario y contraseña para entrar</p>
-   <form method="post"> # (9) cuando el usuario envía el formulario de inicio de sesión
-        {% csrf_token %} # token de seguridad para proteger contra ataques CSRF
-        {{ form.as_p }} # renderiza el formulario de inicio de sesión como párrafos HTML
-        <button type="submit">Iniciar sesión</button> # botón para enviar el formulario de inicio de sesión
-   </form>
-  </div>
- </section>
-{% endblock content %}
+  <section class="auth">
+    <aside class="auth-aside">
+      <h2>Te damos la bienvenida de nuevo</h2>
+      <p>Retoma tus preparativos donde los dejaste.</p>
+      <ul>
+        <li>{% include 'trips/components/_icon.html' with name='compass' %} Todos tus viajes en un panel</li>
+        <li>{% include 'trips/components/_icon.html' with name='check-circle' %} Tareas con prioridad y fecha límite</li>
+        <li>{% include 'trips/components/_icon.html' with name='flag' %} Progreso claro hasta la salida</li>
+      </ul>
+    </aside>
+
+    <div class="auth-main">
+      <h1>Iniciar sesión</h1>
+      <p class="soft">Usa tu usuario y contraseña para entrar.</p>
+      <form method="post" class="form-stack" novalidate>
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}">
+        {% include 'trips/components/_form_fields.html' %}
+        <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
+      </form>
+      <p class="auth-switch">¿Aún no tienes cuenta? <a href="{% url 'trips:signup' %}">Regístrate</a></p>
+    </div>
+  </section>
+{% endblock %}

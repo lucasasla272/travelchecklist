@@ -1,0 +1,13 @@
+{% comment %}Un campo de formulario con etiqueta, ayuda y errores. Parámetro: field{% endcomment %}
+<div class="field{% if field.errors %} has-error{% endif %}{% if field.widget_type == 'checkbox' %} field-check{% endif %}">
+  {% if field.widget_type == 'checkbox' %}
+    <label class="check" for="{{ field.id_for_label }}">{{ field }} <span>{{ field.label }}</span></label>
+  {% else %}
+    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+    {{ field }}
+  {% endif %}
+  {% if field.help_text %}<div class="field-help" id="{{ field.auto_id }}_helptext">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}
+    <p class="field-error">{% include 'trips/components/_icon.html' with name='alert' %}<span>{{ error }}</span></p>
+  {% endfor %}
+</div>

@@ -1,0 +1,15 @@
+{% if messages %}
+  <div class="messages container" role="status" aria-live="polite">
+    {% for message in messages %}
+      <div class="alert alert-{{ message.level_tag|default:'info' }}">
+        {% if message.level_tag == 'success' %}{% include 'trips/components/_icon.html' with name='check-circle' %}
+        {% elif message.level_tag == 'error' or message.level_tag == 'warning' %}{% include 'trips/components/_icon.html' with name='alert' %}
+        {% else %}{% include 'trips/components/_icon.html' with name='info' %}{% endif %}
+        <div class="alert-body">{{ message }}</div>
+        <button type="button" class="alert-close" data-dismiss-alert aria-label="Cerrar mensaje">
+          {% include 'trips/components/_icon.html' with name='x' %}
+        </button>
+      </div>
+    {% endfor %}
+  </div>
+{% endif %}

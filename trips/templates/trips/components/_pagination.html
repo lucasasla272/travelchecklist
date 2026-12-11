@@ -1,0 +1,12 @@
+{% comment %}Paginación que conserva los filtros. Parámetros: page_obj, querystring{% endcomment %}
+{% if page_obj.has_other_pages %}
+  <nav class="pagination" aria-label="Paginación">
+    {% if page_obj.has_previous %}
+      <a class="btn btn-secondary btn-sm" href="?{{ querystring }}&amp;page={{ page_obj.previous_page_number }}">{% include 'trips/components/_icon.html' with name='chevron-left' %} Anterior</a>
+    {% endif %}
+    <span class="current">Página {{ page_obj.number }} de {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a class="btn btn-secondary btn-sm" href="?{{ querystring }}&amp;page={{ page_obj.next_page_number }}">Siguiente {% include 'trips/components/_icon.html' with name='chevron-right' %}</a>
+    {% endif %}
+  </nav>
+{% endif %}

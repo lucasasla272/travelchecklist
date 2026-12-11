@@ -1,0 +1,27 @@
+{% comment %}Fila de tarea. Parámetro: task{% endcomment %}
+<li class="task prio-{{ task.priority }}{% if task.done %} is-done{% endif %}">
+  <form class="task-toggle-form" method="post" action="{% url 'trips:task_toggle' task.pk %}">
+    {% csrf_token %}
+    <button type="submit" class="task-check" title="{% if task.done %}Marcar como pendiente{% else %}Marcar como completada{% endif %}" aria-label="{% if task.done %}Marcar como pendiente{% else %}Marcar como completada{% endif %}: {{ task.title }}">
+      {% include 'trips/components/_icon.html' with name='check' %}
+    </button>
+  </form>
+  <div class="task-main">
+    <div class="task-title">{{ task.title }}</div>
+    <div class="task-meta">
+      <span class="badge">{{ task.get_category_display }}</span>
+      <span class="badge badge-prio-{{ task.priority }}">{{ task.get_priority_display }}</span>
+      {% if task.due_date %}
+        {% if task.is_overdue %}
+          <span class="badge badge-overdue">{% include 'trips/components/_icon.html' with name='alert' %} Vencida · {{ task.due_date|date:"j M Y" }}</span>
+        {% else %}
+          <span class="due">{% include 'trips/components/_icon.html' with name='calendar' %} {{ task.due_date|date:"j M Y" }}</span>
+        {% endif %}
+      {% endif %}
+    </div>
+  </div>
+  <div class="task-actions">
+    <a class="btn-icon" href="{% url 'trips:task_update' task.pk %}" title="Editar tarea" aria-label="Editar tarea: {{ task.title }}">{% include 'trips/components/_icon.html' with name='edit' %}</a>
+    <a class="btn-icon is-danger" href="{% url 'trips:task_delete' task.pk %}" title="Eliminar tarea" aria-label="Eliminar tarea: {{ task.title }}">{% include 'trips/components/_icon.html' with name='trash' %}</a>
+  </div>
+</li>
